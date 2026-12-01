@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Item | CaféStock{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <h2>Edit Inventory Item</h2>
+
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST" class="item-form">
+        <div class="form-field">
+            <label for="item_name">Item name</label>
+            <input id="item_name" name="item_name" type="text"
+                   value="{{ item.item_name }}" required>
+        </div>
+
+        <div class="form-field">
+            <label for="category">Category</label>
+            <input id="category" name="category" type="text"
+                   value="{{ item.category }}" required>
+        </div>
+
+        <div class="form-field">
+            <label for="unit">Unit</label>
+            <input id="unit" name="unit" type="text"
+                   value="{{ item.unit }}" required>
+        </div>
+
+        <div class="form-field">
+            <label for="minimum_stock">Minimum stock</label>
+            <input id="minimum_stock" name="minimum_stock" type="number"
+                   min="0" step="any" value="{{ item.minimum_stock }}" required>
+        </div>
+
+        <div class="form-field">
+            <label for="unit_cost">Unit cost</label>
+            <input id="unit_cost" name="unit_cost" type="number"
+                   min="0" step="any" value="{{ item.unit_cost }}" required>
+        </div>
+
+        <p>Current stock: {{ item.current_stock }} {{ item.unit }}</p>
+
+        <button type="submit">Save Changes</button>
+        <a href="{{ url_for('items.index') }}">Cancel</a>
+    </form>
+</section>
+{% endblock %}

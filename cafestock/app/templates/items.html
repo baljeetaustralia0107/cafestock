@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Items | CaféStock{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <p class="{{ category }}-message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <h2>Inventory Items</h2>
+
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+
+    <h3>Add an Item</h3>
+    <form method="POST" class="item-form">
+        <div class="form-field">
+            <label for="item_name">Item name</label>
+            <input id="item_name" name="item_name" type="text" required>
+        </div>
+
+        <div class="form-field">
+            <label for="category">Category</label>
+            <input id="category" name="category" type="text" required>
+        </div>
+
+        <div class="form-field">
+            <label for="unit">Unit</label>
+            <input id="unit" name="unit" type="text"
+                   placeholder="e.g. kg, litre, piece" required>
+        </div>
+
+        <div class="form-field">
+            <label for="current_stock">Current stock</label>
+            <input id="current_stock" name="current_stock" type="number"
+                   min="0" step="any" value="0" required>
+        </div>
+
+        <div class="form-field">
+            <label for="minimum_stock">Minimum stock</label>
+            <input id="minimum_stock" name="minimum_stock" type="number"
+                   min="0" step="any" value="0" required>
+        </div>
+
+        <div class="form-field">
+            <label for="unit_cost">Unit cost</label>
+            <input id="unit_cost" name="unit_cost" type="number"
+                   min="0" step="any" value="0" required>
+        </div>
+
+        <button type="submit">Add Item</button>
+    </form>
+
+    <h3>Search Items</h3>
+    <form method="GET" class="item-form">
+        <div class="form-field">
+            <label for="q">Search by item name or category</label>
+            <input id="q" name="q" type="text"
+                   value="{{ search_query }}"
+                   placeholder="e.g. cups or ingredients">
+        </div>
+
+        <label>
+            <input type="checkbox" name="low_stock" value="1"
+                   {% if low_stock_only %}checked{% endif %}>
+            Low stock only
+        </label>
+
+        <button type="submit">Search</button>
+        <a href="{{ url_for('items.index') }}">Clear</a>
+    </form>
+
+    <p>
+        <a href="{{ url_for('items.export_items') }}">Export Items to CSV</a>
+    </p>
+
+    <h3>Current Items</h3>
+
+    {% if items %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Actions</th>
+                        <th>Item</th>
+                        <th>Category</th>
+                        <th>Unit</th>
+                        <th>Current Stock</th>
+                        <th>Minimum Stock</th>
+                        <th>Stock Status</th>
+                        <th>Unit Cost</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td>
+ <a href="{{ url_for('items.edit', item_id=item.item_id) }}">Edit</a>
+
+<a href="{{ url_for('items.history', item_id=item.item_id) }}">History</a>
+
+<form method="POST"
+      action="{{ url_for('items.delete', item_id=item.item_id) }}"
+      onsubmit="return confirm('Delete this item? This cannot be undone.');">
+    <button type="submit">Delete</button>
+</form>
+</td>
+                            <td>{{ item.item_name }}</td>
+                            <td>{{ item.category }}</td>
+                            <td>{{ item.unit }}</td>
+                            <td>{{ item.current_stock }}</td>
+                            <td>{{ item.minimum_stock }}</td>
+                            <td>
+                                {% if item.current_stock <= item.minimum_stock %}
+                                    <span class="error-message">Low stock</span>
+                                {% else %}
+                                    <span>In stock</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ "%.2f"|format(item.unit_cost) }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        {% if search_query or low_stock_only %}
+            <p>No items match the selected search/filter.</p>
+        {% else %}
+            <p>No inventory items have been added yet.</p>
+        {% endif %}
+    {% endif %}
+</section>
+{% endblock %}

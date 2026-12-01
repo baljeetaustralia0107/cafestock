@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Waste Records | CaféStock{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <h2>Waste Records</h2>
+
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+
+    <h3>Record Waste</h3>
+
+    {% if items %}
+    <form method="POST" class="item-form">
+        <div class="form-field">
+            <label for="item_id">Item</label>
+            <select id="item_id" name="item_id" required>
+                <option value="">Select an item</option>
+                {% for item in items %}
+                <option value="{{ item.item_id }}">
+                    {{ item.item_name }} — stock: {{ item.current_stock }} {{ item.unit }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-field">
+            <label for="quantity_wasted">Quantity wasted</label>
+            <input id="quantity_wasted" name="quantity_wasted"
+                   type="number" min="0.01" step="any" required>
+        </div>
+
+        <div class="form-field">
+            <label for="waste_reason">Reason</label>
+            <select id="waste_reason" name="waste_reason" required>
+                <option value="">Select a reason</option>
+                {% for reason in reasons %}
+                <option value="{{ reason }}">{{ reason }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-field">
+            <label for="notes">Notes</label>
+            <input id="notes" name="notes" type="text">
+        </div>
+
+        <button type="submit">Record Waste</button>
+    </form>
+    {% else %}
+        <p>Add an inventory item before recording waste.</p>
+    {% endif %}
+
+    <h3>Recorded Waste</h3>
+
+    {% if records %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Quantity Wasted</th>
+                    <th>Reason</th>
+                    <th>Date</th>
+                    <th>Waste Cost</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>{{ record.item.item_name }}</td>
+                    <td>{{ record.quantity_wasted }}</td>
+                    <td>{{ record.waste_reason }}</td>
+                    <td>{{ record.waste_date }}</td>
+                    <td>{{ "%.2f"|format(record.waste_cost) }}</td>
+                    <td>{{ record.notes or "—" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p>No waste records have been recorded yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

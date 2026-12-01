@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Reports | CaféStock{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <h2>Inventory Reports</h2>
+    <p>Summary of current inventory value and recorded waste.</p>
+
+    <div class="dashboard-cards">
+        <article class="dashboard-card">
+            <h3>Inventory Value</h3>
+            <p>{{ "%.2f"|format(inventory_value) }}</p>
+        </article>
+
+        <article class="dashboard-card">
+            <h3>Total Waste Cost</h3>
+            <p>{{ "%.2f"|format(total_waste_cost) }}</p>
+        </article>
+    </div>
+
+    <h3>Inventory Summary</h3>
+    {% if items %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Category</th>
+                    <th>Current Stock</th>
+                    <th>Unit</th>
+                    <th>Unit Cost</th>
+                    <th>Stock Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.item_name }}</td>
+                    <td>{{ item.category }}</td>
+                    <td>{{ item.current_stock }}</td>
+                    <td>{{ item.unit }}</td>
+                    <td>{{ "%.2f"|format(item.unit_cost) }}</td>
+                    <td>{{ "%.2f"|format(item.current_stock * item.unit_cost) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p>No inventory items available for reporting.</p>
+    {% endif %}
+
+    <h3>Waste Summary</h3>
+    {% if waste_records %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Quantity Wasted</th>
+                    <th>Reason</th>
+                    <th>Date</th>
+                    <th>Waste Cost</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in waste_records %}
+                <tr>
+                    <td>{{ record.item.item_name }}</td>
+                    <td>{{ record.quantity_wasted }}</td>
+                    <td>{{ record.waste_reason }}</td>
+                    <td>{{ record.waste_date }}</td>
+                    <td>{{ "%.2f"|format(record.waste_cost) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p>No waste records available for reporting.</p>
+    {% endif %}
+</section>
+{% endblock %}

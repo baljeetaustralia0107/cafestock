@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Suppliers | CaféStock{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <h2>Suppliers</h2>
+    <p>Suppliers recorded on stock deliveries.</p>
+
+    {% if suppliers %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Supplier</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for supplier in suppliers %}
+                    <tr>
+                        <td>{{ supplier }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No suppliers have been recorded on stock deliveries yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

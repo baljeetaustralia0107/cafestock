@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | CaféStock{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <header class="dashboard-header">
+        <div>
+            <h1>CaféStock</h1>
+            <p>Inventory Management</p>
+        </div>
+        <div class="dashboard-user">
+            <span>Welcome, {{ session.get("user_name", "User") }}</span>
+            <a href="{{ url_for('auth.logout') }}">Sign out</a>
+        </div>
+    </header>
+
+<nav class="dashboard-nav" aria-label="Main navigation">
+    <a class="active" href="{{ url_for('dashboard.index') }}">Dashboard</a>
+    <a href="{{ url_for('items.index') }}">Items</a>
+    <a href="{{ url_for('stock.index') }}">Stock Receipts</a>
+    <a href="{{ url_for('waste.index') }}">Waste Records</a>
+    <a href="{{ url_for('reports.index') }}">Reports</a>
+    <a href="{{ url_for('suppliers.index') }}">Suppliers</a>
+</nav>
+    <section class="dashboard-content">
+        <h2>Dashboard Overview</h2>
+        <p>Here’s a summary of your café inventory.</p>
+
+        <div class="summary-grid">
+            <article class="summary-card">
+                <h3>Total Items</h3>
+                <p class="summary-value">{{ item_count }}</p>
+            </article>
+
+            <article class="summary-card">
+                <h3>Low Stock Items</h3>
+                <p class="summary-value">{{ low_stock_count }}</p>
+            </article>
+
+            <article class="summary-card">
+                <h3>Stock Receipts</h3>
+                <p class="summary-value">{{ stock_transaction_count }}</p>
+            </article>
+
+            <article class="summary-card">
+                <h3>Waste Records</h3>
+                <p class="summary-value">{{ waste_record_count }}</p>
+            </article>
+        </div>
+    </section>
+    <section class="dashboard-section">
+    <h2>Low Stock Items</h2>
+
+    {% if low_stock_items %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Current Stock</th>
+                        <th>Minimum Stock</th>
+                        <th>Unit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in low_stock_items %}
+                    <tr>
+                        <td>{{ item.item_name }}</td>
+                        <td>{{ item.current_stock }}</td>
+                        <td>{{ item.minimum_stock }}</td>
+                        <td>{{ item.unit }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No low-stock items.</p>
+    {% endif %}
+</section>
+</div>
+{% endblock %}

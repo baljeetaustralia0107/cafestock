@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.item_name }} History | CaféStock{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <h2>History: {{ item.item_name }}</h2>
+
+    <p>
+        Current stock: {{ item.current_stock }} {{ item.unit }}
+    </p>
+
+    <h3>Stock Receipts</h3>
+    {% if transactions %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Quantity Received</th>
+                        <th>Supplier</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transaction in transactions %}
+                        <tr>
+                            <td>{{ transaction.date_received }}</td>
+                            <td>{{ transaction.quantity_received }} {{ item.unit }}</td>
+                            <td>{{ transaction.supplier or "—" }}</td>
+                            <td>{{ transaction.notes or "—" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No stock receipts recorded for this item.</p>
+    {% endif %}
+
+    <h3>Waste Records</h3>
+    {% if waste_records %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Quantity Wasted</th>
+                        <th>Reason</th>
+                        <th>Waste Cost</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in waste_records %}
+                        <tr>
+                            <td>{{ record.waste_date }}</td>
+                            <td>{{ record.quantity_wasted }} {{ item.unit }}</td>
+                            <td>{{ record.waste_reason }}</td>
+                            <td>{{ "%.2f"|format(record.waste_cost) }}</td>
+                            <td>{{ record.notes or "—" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No waste records recorded for this item.</p>
+    {% endif %}
+
+    <p>
+        <a href="{{ url_for('items.index') }}">Back to Items</a>
+    </p>
+</section>
+{% endblock %}

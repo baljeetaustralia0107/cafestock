@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Stock Receipts | CaféStock{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <h2>Stock Receipts</h2>
+
+    {% if error %}
+        <p class="error-message">{{ error }}</p>
+    {% endif %}
+
+    <h3>Record a Delivery</h3>
+
+    {% if items %}
+    <form method="POST" class="item-form">
+        <div class="form-field">
+            <label for="item_id">Item</label>
+            <select id="item_id" name="item_id" required>
+                <option value="">Select an item</option>
+                {% for item in items %}
+                <option value="{{ item.item_id }}">{{ item.item_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-field">
+            <label for="quantity_received">Quantity received</label>
+            <input id="quantity_received" name="quantity_received"
+                   type="number" min="0.01" step="any" required>
+        </div>
+
+        <div class="form-field">
+            <label for="supplier">Supplier</label>
+            <input id="supplier" name="supplier" type="text">
+        </div>
+
+        <div class="form-field">
+            <label for="notes">Notes</label>
+            <input id="notes" name="notes" type="text">
+        </div>
+
+        <button type="submit">Record Delivery</button>
+    </form>
+    {% else %}
+        <p>Add an inventory item before recording a delivery.</p>
+    {% endif %}
+
+    <h3>Recorded Deliveries</h3>
+
+    {% if transactions %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Quantity Received</th>
+                    <th>Date Received</th>
+                    <th>Supplier</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in transactions %}
+                <tr>
+                    <td>{{ transaction.item.item_name }}</td>
+                    <td>{{ transaction.quantity_received }}</td>
+                    <td>{{ transaction.date_received }}</td>
+                    <td>{{ transaction.supplier or "—" }}</td>
+                    <td>{{ transaction.notes or "—" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p>No stock receipts have been recorded yet.</p>
+    {% endif %}
+</section>
+{% endblock %}
